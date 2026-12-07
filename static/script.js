@@ -10,7 +10,6 @@ const status = (message, error = false) => {
   $("uploadStatus").classList.toggle("error", error);
 };
 
-// Safely convert AI Markdown into formatted HTML
 function formatMarkdown(text) {
   if (!window.marked || !window.DOMPurify) {
     const fallback = document.createElement("div");
@@ -18,15 +17,11 @@ function formatMarkdown(text) {
     return fallback.innerHTML.replace(/\n/g, "<br>");
   }
 
-  const html = marked.parse(text, {
-    gfm: true,
-    breaks: true
-  });
-
-  return DOMPurify.sanitize(html);
+  return DOMPurify.sanitize(
+    marked.parse(text, { gfm: true, breaks: true })
+  );
 }
 
-// Display formatted AI response
 function createAIMessage(text) {
   const message = document.createElement("div");
   message.className = "chat-message ai-message";
@@ -49,6 +44,7 @@ function createAIMessage(text) {
   const copyButton = document.createElement("button");
   copyButton.className = "copy-answer";
   copyButton.textContent = "Copy answer";
+
   copyButton.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -67,7 +63,6 @@ function createAIMessage(text) {
   return message;
 }
 
-// Display user's question
 function createUserMessage(text) {
   const message = document.createElement("div");
   message.className = "chat-message user-message";
@@ -85,11 +80,11 @@ function renderChat() {
   area.replaceChildren();
 
   chatMessages.forEach(message => {
-    if (message.role === "user") {
-      area.appendChild(createUserMessage(message.content));
-    } else {
-      area.appendChild(createAIMessage(message.content));
-    }
+    area.appendChild(
+      message.role === "user"
+        ? createUserMessage(message.content)
+        : createAIMessage(message.content)
+    );
   });
 
   area.scrollTop = area.scrollHeight;
@@ -102,8 +97,14 @@ function renderNotes(notes) {
     const button = document.createElement("button");
     button.className = "note-link";
     button.dataset.noteId = note.id;
-    button.innerHTML = "▤ <span></span>";
-    button.querySelector("span").textContent = note.filename;
+
+    const icon = document.createElement("span");
+    icon.textContent = "▤";
+
+    const name = document.createElement("span");
+    name.textContent = note.filename;
+
+    button.append(icon, name);
 
     button.addEventListener("click", () => {
       selectNote(note.id, note.filename);
@@ -111,6 +112,29 @@ function renderNotes(notes) {
 
     $("noteList").appendChild(button);
   });
+}
+
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, options);
+  const responseText = await response.text();
+
+  let data;
+
+  try {
+    data = JSON.parse(responseText);
+  } catch {
+    console.error("Non-JSON server response:", responseText);
+
+    throw new Error(
+      `Server returned an invalid response (HTTP ${response.status}). Check Render logs.`
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || `Request failed: ${response.status}`);
+  }
+
+  return data;
 }
 
 async function selectNote(id, filename) {
@@ -132,21 +156,10 @@ async function selectNote(id, filename) {
   `;
 
   try {
-    const response = await fetch(`/api/notes/${id}`);
-    const responseText = await response.text();
-
-let data;
-
-try {
-    data = JSON.parse(responseText);
-} catch (error) {
-    console.error("Server returned HTML instead of JSON:", responseText);
-    throw new Error("Server error. Check your Render logs and API route.");
-}
-
+    const data = await apiRequest(`/api/notes/${id}`);
     renderHistory(data.materials || []);
-  } catch {
-    console.error("Could not load saved materials.");
+  } catch (error) {
+    console.error("Could not load saved materials:", error);
   }
 }
 
@@ -200,20 +213,13 @@ $("uploadForm").addEventListener("submit", async e => {
   status("Uploading and extracting your notes...");
 
   try {
-    const response = await fetch("/api/upload", {
+    const data = await apiRequest("/api/upload", {
       method: "POST",
       body: form
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Upload failed.");
-    }
-
     status(data.message);
     renderNotes(data.notes);
-
     await selectNote(data.note_id, data.filename);
 
   } catch (err) {
@@ -221,7 +227,7 @@ $("uploadForm").addEventListener("submit", async e => {
   }
 });
 
-// Select a study tool
+// Study tool selection
 document.querySelectorAll(".tool-card").forEach(card => {
   card.addEventListener("click", () => {
     selectedAction = card.dataset.action;
@@ -262,24 +268,18 @@ $("questionInput").addEventListener("keydown", e => {
   }
 });
 
-
-const responseText = await response.text();
-
-let data;
-
-try {
-  data = JSON.parse(responseText);
-} catch (error) {
-  console.error("API response was not JSON:", responseText);
-
-  throw new Error(
-    `Server returned HTML instead of JSON. HTTP Status: ${response.status}. Check Render logs.`
-  );
-}
-
-if (!response.ok) {
-  throw new Error(data.error || `Server error: ${response.status}`);
-}
+// Main study function
+async function runAction(action) {
+  if (!selectedNoteId) {
+    $("result").innerHTML = `
+      <div class="empty-state">
+        <div class="empty-symbol">↑</div>
+        <b>Upload a PDF first</b>
+        <p>Your AI study buddy needs class notes to work from.</p>
+      </div>
+    `;
+    return;
+  }
 
   const prompt = action === "chat"
     ? $("questionInput").value.trim()
@@ -287,7 +287,6 @@ if (!response.ok) {
 
   if (action === "chat" && !prompt) return;
 
-  // Include previous questions for conversational context
   let apiPrompt = prompt;
 
   if (action === "chat" && chatMessages.length) {
@@ -315,7 +314,7 @@ if (!response.ok) {
   $("askBtn").disabled = true;
 
   try {
-    const response = await fetch("/api/study", {
+    const data = await apiRequest("/api/study", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -327,12 +326,6 @@ if (!response.ok) {
       })
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Something went wrong.");
-    }
-
     loading.remove();
 
     if (action === "chat") {
@@ -342,7 +335,6 @@ if (!response.ok) {
       );
 
       renderChat();
-
     } else {
       $("result").replaceChildren(
         createAIMessage(data.result)
@@ -359,12 +351,7 @@ if (!response.ok) {
     error.textContent = "⚠ " + err.message;
 
     $("result").appendChild(error);
-
-    if (action === "chat") {
-      // Remove the question from the displayed conversation
-      // so the user can retry it.
-      $("result").scrollTop = $("result").scrollHeight;
-    }
+    $("result").scrollTop = $("result").scrollHeight;
 
   } finally {
     $("askBtn").disabled = false;
