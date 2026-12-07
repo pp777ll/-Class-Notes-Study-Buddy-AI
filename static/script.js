@@ -133,7 +133,16 @@ async function selectNote(id, filename) {
 
   try {
     const response = await fetch(`/api/notes/${id}`);
-    const data = await response.json();
+    const responseText = await response.text();
+
+let data;
+
+try {
+    data = JSON.parse(responseText);
+} catch (error) {
+    console.error("Server returned HTML instead of JSON:", responseText);
+    throw new Error("Server error. Check your Render logs and API route.");
+}
 
     renderHistory(data.materials || []);
   } catch {
