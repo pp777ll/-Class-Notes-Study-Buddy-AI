@@ -1,14 +1,27 @@
-/* Selected PDF in the library */
+
+/* =================================
+   STUDY BUDDY AI - UPLOAD FIX
+================================= */
+
+/* PDF library selection */
 .note-link.active {
     background: #f0edff;
     color: #6655d4;
     border-left: 3px solid #7564df;
 }
 
-/* Keep dashboard layout stable during uploads */
+/* Dashboard remains stable */
 .upload-panel {
     position: relative;
     z-index: 1;
+}
+
+/* Upload form */
+.upload-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .upload-form button:disabled {
@@ -16,11 +29,49 @@
     cursor: wait;
 }
 
+/* PDF library scrolling */
 .note-list {
     max-height: 300px;
     overflow-y: auto;
 }
 
+/* Selected filename */
+.file-pick {
+    cursor: pointer;
+}
+
+/* Upload status */
+.status:not(:empty) {
+    display: block;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: #f0edff;
+    color: #6655d4;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status.error {
+    background: #fff0f0;
+    color: #d34d5b;
+}
+
+/* AI result display */
 .result-area {
     overflow-wrap: anywhere;
+}
+
+/* Mobile dashboard */
+@media (max-width: 768px) {
+    .upload-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .file-pick,
+    .upload-form button {
+        text-align: center;
+        width: 100%;
+    }
 }
