@@ -262,17 +262,24 @@ $("questionInput").addEventListener("keydown", e => {
   }
 });
 
-async function runAction(action) {
-  if (!selectedNoteId) {
-    $("result").innerHTML = `
-      <div class="empty-state">
-        <div class="empty-symbol">↑</div>
-        <b>Upload a PDF first</b>
-        <p>Your AI study buddy needs class notes to work from.</p>
-      </div>
-    `;
-    return;
-  }
+
+const responseText = await response.text();
+
+let data;
+
+try {
+  data = JSON.parse(responseText);
+} catch (error) {
+  console.error("API response was not JSON:", responseText);
+
+  throw new Error(
+    `Server returned HTML instead of JSON. HTTP Status: ${response.status}. Check Render logs.`
+  );
+}
+
+if (!response.ok) {
+  throw new Error(data.error || `Server error: ${response.status}`);
+}
 
   const prompt = action === "chat"
     ? $("questionInput").value.trim()
