@@ -1,0 +1,22 @@
+
+# Python virtual environment
+.venv/
+venv/
+
+# API keys and secrets
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Uploaded student files
+uploads/*
+!uploads/.gitkeep
+
+# Local database
+database/*.db
+instance/
+
+# Editor files
+.vscode/

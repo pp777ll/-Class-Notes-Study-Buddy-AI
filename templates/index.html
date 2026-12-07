@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyBuddy AI | Your personal study space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">✦</span><span>studybuddy<span class="brand-ai">.ai</span></span></div>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav-item active" id="homeNav">▦ <span>My workspace</span></button>
+    <div class="side-label library-label">YOUR LIBRARY</div>
+    <div id="noteList" class="note-list">
+      {% for note in notes %}
+      <button class="note-link" data-note-id="{{ note.id }}">▤ <span>{{ note.filename }}</span></button>
+      {% endfor %}
+    </div>
+    <div class="sidebar-bottom"><div class="mini-spark">✧</div><b>Make every study session count.</b><p>Your notes, made easier to learn.</p></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div class="crumb">Workspace <span>/</span> <b>Overview</b></div><div class="top-pill"><span class="online-dot"></span> AI study space</div></header>
+    <section class="welcome">
+      <div><div class="eyebrow">YOUR PERSONAL LEARNING COMPANION</div><h1>Learn smarter.<br><span>Not harder.</span></h1>
+      <p>Turn your class notes into summaries, answers, quizzes and flashcards. Your next study breakthrough starts here.</p></div>
+      <div class="welcome-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="book-emoji">📚</div><span class="float-chip chip-one">✦ AI powered</span><span class="float-chip chip-two">✓ Ready to learn</span></div>
+    </section>
+
+    <section class="upload-panel">
+      <div class="upload-copy"><div class="upload-icon">↥</div><div><h2>Start with your class notes</h2><p>Upload a text-based PDF and let your AI study buddy do the heavy lifting.</p></div></div>
+      <form id="uploadForm" class="upload-form">
+        <label class="file-pick" for="pdfFile"><span>＋</span> Choose PDF</label>
+        <input id="pdfFile" type="file" accept=".pdf,application/pdf" hidden>
+        <button class="primary-btn" type="submit">Upload notes <span>→</span></button>
+      </form>
+      <div class="upload-hint">PDF only · Maximum 15 MB · Scanned PDFs are not supported yet</div>
+      <div id="uploadStatus" class="status" aria-live="polite"></div>
+    </section>
+
+    <section class="section-heading"><div><div class="eyebrow">YOUR STUDY TOOLKIT</div><h2>Everything you need to revise</h2></div><span class="subtle">Choose a tool to get started</span></section>
+    <div class="tool-grid">
+      <button class="tool-card" data-action="summary"><span class="tool-icon purple">✧</span><span class="tool-name">Smart summary</span><span class="tool-desc">Break long notes into clear, focused study points.</span><span class="tool-arrow">↗</span></button>
+      <button class="tool-card" data-action="chat"><span class="tool-icon blue">✳</span><span class="tool-name">Ask your notes</span><span class="tool-desc">Get explanations grounded in your uploaded material.</span><span class="tool-arrow">↗</span></button>
+      <button class="tool-card" data-action="quiz"><span class="tool-icon orange">☷</span><span class="tool-name">Practice quiz</span><span class="tool-desc">Test your understanding with multiple-choice questions.</span><span class="tool-arrow">↗</span></button>
+      <button class="tool-card" data-action="flashcards"><span class="tool-icon green">▣</span><span class="tool-name">Flashcards</span><span class="tool-desc">Turn important concepts into quick revision cards.</span><span class="tool-arrow">↗</span></button>
+    </div>
+
+    <section class="study-layout">
+      <div class="work-panel">
+        <div class="panel-top"><div><div class="eyebrow">STUDY STUDIO</div><h2 id="studioTitle">Your study space</h2></div><span class="ready-label"><i></i> Ready</span></div>
+        <div id="selectedNote" class="selected-note">No PDF selected yet. Upload your notes to begin.</div>
+        <div id="chatPrompt" class="chat-prompt hidden"><input id="questionInput" type="text" placeholder="Ask a question from your notes..."><button id="askBtn" class="primary-btn">Ask AI →</button></div>
+        <div id="result" class="result-area"><div class="empty-state"><div class="empty-symbol">✧</div><b>Your learning space is waiting</b><p>Select a tool above and your generated study material will appear here.</p></div></div>
+      </div>
+      <div class="history-panel"><div class="eyebrow">RECENT ACTIVITY</div><h2>Saved materials</h2><div id="historyList" class="history-list"><p class="muted">Your summaries, quizzes and flashcards will be saved here.</p></div></div>
+    </section>
+    <footer>Made for curious minds <span>✦</span> Class Notes & Study Buddy</footer>
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
